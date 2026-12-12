@@ -14,37 +14,51 @@ concurrency:
 permissions:
   contents: write
 
+defaults:
+  run:
+    shell: sh
+
 jobs:
   sync:
+    name: Sync Telegram messages
     runs-on: ubuntu-latest
-    outputs:
-      pushed: ${{ steps.push.outputs.pushed }}
+    container:
+      image: alpine:latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          ref: source
+      - name: Install tools
+        run: apk add --no-cache git python3 imagemagick
 
-      - name: Install ImageMagick
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Clone source branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory '*'
+          git clone --depth 1 --branch source \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          echo "SOURCE_DIR=$PWD" >> "$GITHUB_ENV"
 
       - name: Sync Telegram messages
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
         run: |
-          python3 scripts/telegram_sync.py --state-out "${{ runner.temp }}/tg-state.json"
+          cd "$SOURCE_DIR"
+          python3 scripts/telegram_sync.py --state-out /tmp/tg-state.json
 
       - name: Commit and push new posts
-        id: push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          cd "$SOURCE_DIR"
           if [ -n "$(git status --porcelain content/blog)" ]; then
             git config user.name "Dzmitry Padabed"
             git config user.email "itfarrier@icloud.com"
             git add content/blog
-            git commit -m "📝 blog: add post from Telegram"
-            git push origin source
-            echo "pushed=true" >> "${GITHUB_OUTPUT}"
+            git commit -qm "📝 blog: add post from Telegram"
+            git push -q origin source
+          else
+            echo "No new posts."
           fi
 
       - name: Acknowledge Telegram updates and reply
@@ -52,10 +66,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
         run: |
-          python3 scripts/telegram_sync.py --ack-from "${{ runner.temp }}/tg-state.json"
-
-  deploy:
-    needs: sync
-    if: needs.sync.outputs.pushed == 'true'
-    uses: ./.github/workflows/build-and-deploy.yml
-    secrets: inherit
+          cd "$SOURCE_DIR"
+          python3 scripts/telegram_sync.py --ack-from /tmp/tg-state.json

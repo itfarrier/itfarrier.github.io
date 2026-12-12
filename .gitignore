@@ -3,5 +3,6 @@
 .hugo_build.lock
 public/
 resources/
+hugo-cache/
 __pycache__/
 *.pyc
