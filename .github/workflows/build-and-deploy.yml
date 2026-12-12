@@ -16,90 +16,57 @@ env:
 permissions:
   contents: write
 
-defaults:
-  run:
-    shell: sh
-
 jobs:
   build-and-deploy:
     name: Build And Deploy
     runs-on: ubuntu-latest
-    container:
-      image: alpine:latest
     steps:
-      - name: Install tools
-        run: |
-          apk add --no-cache git gnupg curl tar
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      - name: Clone source branch
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          git config --global --add safe.directory '*'
-          git clone --depth 1 --branch "${GITHUB_REF_NAME:-source}" \
-            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
-          cd repo
-          echo "SOURCE_DIR=$PWD" >> "$GITHUB_ENV"
-
-      - name: Restore Hugo image cache branch
-        run: |
-          cd "$SOURCE_DIR"
-          if git fetch --depth 1 origin hugo-cache; then
-            git restore --source FETCH_HEAD -- hugo-cache || true
-          fi
-          mkdir -p hugo-cache
+      - name: Restore Hugo image cache
+        id: cache-restore
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/.cache/hugo
+          key: hugo-images-${{ github.run_id }}
+          restore-keys: hugo-images-
 
       - name: Install Hugo
         run: |
-          curl -sfL --output-dir /tmp -O "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
-          tar -C /usr/local/bin -xzf /tmp/hugo_${HUGO_VERSION}_linux-amd64.tar.gz hugo
+          curl -sfL --output-dir "${{ runner.temp }}" -O "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          mkdir -p "${HOME}/.local/hugo"
+          tar -C "${HOME}/.local/hugo" -xf "${{ runner.temp }}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
           hugo version
 
       - name: Build
         run: |
-          cd "$SOURCE_DIR"
-          hugo --gc --minify --cleanDestinationDir --cacheDir "$PWD/hugo-cache" --destination public
+          hugo --gc --minify --cleanDestinationDir --cacheDir "${{ runner.temp }}/.cache/hugo"
 
-      - name: Save Hugo image cache branch
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          cd "$SOURCE_DIR/hugo-cache"
-          git init -q
-          git config user.name "Dzmitry Padabed"
-          git config user.email "itfarrier@icloud.com"
-          git checkout -q --orphan hugo-cache
-          git add -A
-          git commit -qm "hugo image cache"
-          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hugo-cache:hugo-cache
+      - name: Save Hugo image cache
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/.cache/hugo
+          key: ${{ steps.cache-restore.outputs.cache-primary-key }}
 
-      - name: Import GPG key
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-        run: |
-          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
-          KEY_ID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec/ { print $5; exit }')"
-          echo "GPG_KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
+      - name: Import GPG Key
+        uses: crazy-max/ghaction-import-gpg@v7
+        with:
+          git_commit_gpgsign: true
+          git_user_signingkey: true
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
 
-      - name: Deploy to GitHub Pages (master)
+      - name: GitHub Pages Deploy
+        uses: crazy-max/ghaction-github-pages@v5
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          cd "$SOURCE_DIR"
-          git clone --depth 1 --branch master \
-            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
-          # Mirror public/ into pages/ while keeping .git (keep_history)
-          find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a public/. pages/
-          echo itfarrier.github.io > pages/CNAME
-          git -C pages config commit.gpgsign true
-          git -C pages config user.signingkey "$GPG_KEY_ID"
-          git -C pages config user.name "Dzmitry Padabed"
-          git -C pages config user.email "itfarrier@icloud.com"
-          if [ -n "$(git -C pages status --porcelain)" ]; then
-            git -C pages add -A
-            git -C pages commit -qS -m "Updates"
-            git -C pages push -q origin master
-          else
-            echo "No changes to deploy."
-          fi
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          author: Dzmitry Padabed <itfarrier@icloud.com>
+          build_dir: public
+          commit_message: Updates
+          committer: Dzmitry Padabed <itfarrier@icloud.com>
+          fqdn: itfarrier.github.io
+          keep_history: true
+          target_branch: master
+          verbose: true

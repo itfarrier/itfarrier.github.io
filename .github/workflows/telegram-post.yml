@@ -14,49 +14,38 @@ concurrency:
 permissions:
   contents: write
 
-defaults:
-  run:
-    shell: sh
-
 jobs:
   sync:
     name: Sync Telegram messages
     runs-on: ubuntu-latest
-    container:
-      image: alpine:latest
     steps:
-      - name: Install tools
-        run: apk add --no-cache git python3 imagemagick
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: source
 
-      - name: Clone source branch
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Ensure ImageMagick
         run: |
-          git config --global --add safe.directory '*'
-          git clone --depth 1 --branch source \
-            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
-          cd repo
-          echo "SOURCE_DIR=$PWD" >> "$GITHUB_ENV"
+          if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
 
       - name: Sync Telegram messages
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
         run: |
-          cd "$SOURCE_DIR"
-          python3 scripts/telegram_sync.py --state-out /tmp/tg-state.json
+          python3 scripts/telegram_sync.py --state-out "${{ runner.temp }}/tg-state.json"
 
       - name: Commit and push new posts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          cd "$SOURCE_DIR"
           if [ -n "$(git status --porcelain content/blog)" ]; then
             git config user.name "Dzmitry Padabed"
             git config user.email "itfarrier@icloud.com"
             git add content/blog
-            git commit -qm "📝 blog: add post from Telegram"
-            git push -q origin source
+            git commit -m "📝 blog: add post from Telegram"
+            git push origin source
           else
             echo "No new posts."
           fi
@@ -66,5 +55,4 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
         run: |
-          cd "$SOURCE_DIR"
-          python3 scripts/telegram_sync.py --ack-from /tmp/tg-state.json
+          python3 scripts/telegram_sync.py --ack-from "${{ runner.temp }}/tg-state.json"
