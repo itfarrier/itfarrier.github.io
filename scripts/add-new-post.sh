@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BLOG_DIR="${SCRIPT_DIR}/../src/pages/blog"
+BLOG_DIR="${SCRIPT_DIR}/../content/blog"
 LANGUAGES=(en ru)
 
 read -r -p "Please, enter the post title: [no-title] " post_title
@@ -18,7 +18,7 @@ new_post_folder="${BLOG_DIR}/${today_date}-${title_with_dashes}"
 
 mkdir -p "$new_post_folder"
 
-title_escaped="${post_title//\'/\'\\\'\'}"
+title_escaped="${post_title//\'/\'\'}"
 
 frontmatter="---
 date: ${today_date} ${today_time}
@@ -28,7 +28,7 @@ type: post
 "
 
 for lang in "${LANGUAGES[@]}"; do
-  echo "$frontmatter" > "${new_post_folder}/index.${lang}.md"
+  printf '%s' "$frontmatter" > "${new_post_folder}/index.${lang}.md"
 done
 
 echo "Created: ${new_post_folder}/"

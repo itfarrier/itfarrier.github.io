@@ -1,0 +1,50 @@
+baseURL = 'https://itfarrier.com/'
+title = 'ITFarrier'
+defaultContentLanguage = 'en'
+defaultContentLanguageInSubdir = true
+disableDefaultSiteRedirect = true
+disableKinds = ['taxonomy', 'term']
+
+[params]
+  description = 'About something'
+  keywords = 'IT Farrier, IT, farrier, itfarrier'
+  name = 'itfarrier.com'
+  shortName = 'itfarrier'
+  twitterHandle = '@podabed'
+  cvPath = '/documents/padabed-senior-mobile-frontend-developer-cv.pdf'
+
+[languages.en]
+  direction = 'ltr'
+  label = 'en'
+  locale = 'en'
+  title = 'ITFarrier'
+  weight = 1
+
+[languages.ru]
+  direction = 'ltr'
+  label = 'ru'
+  locale = 'ru'
+  title = 'ITFarrier'
+  weight = 2
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      wrapStandAloneImageWithinParagraph = false
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[imaging]
+  resampleFilter = 'Lanczos'
+  [imaging.jpeg]
+    quality = 82
+  [imaging.webp]
+    quality = 82
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false

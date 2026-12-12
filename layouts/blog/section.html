@@ -1,0 +1,13 @@
+{{ define "main" }}
+{{- range .Pages.ByDate.Reverse }}
+<article>
+  <header>
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  </header>
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 January, 2006" }}</time>
+  {{- with (.Summary | plainify | strings.TrimSpace) }}
+  <section><p>{{ . | truncate 140 }}</p></section>
+  {{- end }}
+</article>
+{{- end }}
+{{ end }}

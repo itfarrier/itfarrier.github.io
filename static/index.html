@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ITFarrier</title>
+  <link rel="canonical" href="https://itfarrier.com/en/" />
+  <meta http-equiv="refresh" content="0; url=/en/" />
+  <script>
+    (function () {
+      var supported = ['en', 'ru'];
+      var saved = '';
+      try {
+        saved = (localStorage.getItem('language') || '').replace(/"/g, '').toLowerCase();
+      } catch (e) {}
+      if (supported.indexOf(saved) !== -1) {
+        location.replace('/' + saved + '/');
+        return;
+      }
+      var langs = navigator.languages || [navigator.language || 'en'];
+      for (var i = 0; i < langs.length; i++) {
+        var code = String(langs[i]).slice(0, 2).toLowerCase();
+        if (supported.indexOf(code) !== -1) {
+          location.replace('/' + code + '/');
+          return;
+        }
+      }
+      location.replace('/en/');
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="/en/">en</a> / <a href="/ru/">ru</a></p>
+</body>
+</html>

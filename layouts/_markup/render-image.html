@@ -1,0 +1,24 @@
+{{- $dest := strings.TrimPrefix "./" .Destination -}}
+{{- $img := .Page.Resources.Get $dest -}}
+{{- if not $img -}}
+  {{- $img = resources.Get $dest -}}
+{{- end -}}
+{{- $caption := "" -}}
+{{- if .Title -}}
+  {{- $caption = .Title | .Page.RenderString -}}
+{{- else if .PlainText -}}
+  {{- $caption = .Text -}}
+{{- end -}}
+{{- if and $img (reflect.IsImageResourceProcessable $img) -}}
+  {{- $picture := partial "picture.html" (dict "image" $img "alt" .PlainText "title" .Title "link" true "constrain" true) -}}
+  {{- if $caption -}}
+    <figure>
+      {{ $picture }}
+      <figcaption><p>{{ $caption }}</p></figcaption>
+    </figure>
+  {{- else -}}
+    {{ $picture }}
+  {{- end -}}
+{{- else -}}
+  <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" />
+{{- end -}}

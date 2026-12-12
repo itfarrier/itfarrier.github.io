@@ -1,22 +1,7 @@
-# Current project
-
 .DS_Store
-.cache/
 .idea/
-__generated__/
-node_modules/
+.hugo_build.lock
 public/
-
-# Yarn
-
-.yarn/*
-!.yarn/cache
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
-
-# Generated types
-
-graphql-types.ts
+resources/
+__pycache__/
+*.pyc
