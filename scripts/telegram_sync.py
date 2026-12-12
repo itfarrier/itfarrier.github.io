@@ -275,10 +275,10 @@ def main() -> int:
     parser.add_argument("--ack-from", help="Acknowledge offset & send Telegram confirmations from state JSON")
     args = parser.parse_args()
 
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    allowed_user_id = os.environ.get("TELEGRAM_ALLOWED_USER_ID", "").strip()
+    token = os.environ.get("ITFARRIER_BOT_TOKEN", "").strip()
+    allowed_user_id = os.environ.get("ITFARRIER_BOT_ID", "").strip()
     if not token or not allowed_user_id:
-        print("Error: TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_USER_ID must be set.", file=sys.stderr)
+        print("Error: ITFARRIER_BOT_TOKEN and ITFARRIER_BOT_ID must be set.", file=sys.stderr)
         return 1
 
     if args.ack_from:
