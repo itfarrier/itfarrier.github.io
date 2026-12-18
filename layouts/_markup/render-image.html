@@ -11,7 +11,7 @@
 {{- end -}}
 {{- if and $img (reflect.IsImageResourceProcessable $img) -}}
   {{- $picture := partial "picture.html" (dict "image" $img "alt" .PlainText "title" .Title "link" true "constrain" true) -}}
-  {{- if $caption -}}
+  {{- if and .IsBlock $caption -}}
     <figure>
       {{ $picture }}
       <figcaption><p>{{ $caption }}</p></figcaption>

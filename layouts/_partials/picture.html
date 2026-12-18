@@ -28,12 +28,11 @@
 {{- $svg := printf `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" preserveAspectRatio="none"><filter id="b" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="%.1f"/><feComponentTransfer><feFuncA type="discrete" tableValues="1 1"/></feComponentTransfer></filter><image filter="url(#b)" width="100%%" height="100%%" preserveAspectRatio="none" href="data:image/webp;base64,%s"/></svg>` $tiny.Width $tiny.Height $sigma ($tiny.Content | base64Encode) -}}
 {{- $bgStyle := printf `style="background:url('data:image/svg+xml;base64,%s') center/cover no-repeat"` ($svg | base64Encode) | safeHTMLAttr -}}
 {{- $sizes := "100vw" -}}
-{{- $wrapStyle := "" -}}
-{{- if and $constrain (le $maxDim 2400) -}}
+{{- $constrained := and $constrain (le $maxDim 2400) -}}
+{{- if $constrained -}}
   {{- $sizes = printf "(max-width: %dpx) 100vw, %dpx" $base.Width $base.Width -}}
-  {{- $wrapStyle = printf ` style="max-width:%dpx"` $base.Width | safeHTMLAttr -}}
 {{- end -}}
-{{- if $constrain }}<span class="img-wrap"{{ $wrapStyle }}>{{ end -}}
+{{- if $constrain }}<span class="img-wrap"{{ if $constrained }} style="max-width:{{ $base.Width }}px"{{ end }}>{{ end -}}
 {{- if $link }}<a href="{{ $base.RelPermalink }}" target="_blank" rel="noopener">{{ end -}}
 <picture>
   <source type="image/webp" srcset="{{ delimit $webpSet ", " }}" sizes="{{ $sizes }}" />
