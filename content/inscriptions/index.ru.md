@@ -1,0 +1,4 @@
+---
+title: 'Надписи'
+layout: inscriptions
+---

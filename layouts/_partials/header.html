@@ -1,0 +1,28 @@
+{{- $lang := .Language.Lang -}}
+{{- $home := printf "/%s/" $lang -}}
+{{- $transByLang := dict -}}
+{{- range .AllTranslations -}}
+  {{- $transByLang = merge $transByLang (dict .Language.Lang .RelPermalink) -}}
+{{- end -}}
+<header>
+  <nav>
+    <span>
+      <a href="{{ $home }}">/</a>
+      <a href="{{ $home }}bittorrent-visualization/">/bittorrent-visualization</a>
+      <a href="{{ $home }}blog/">/blog</a>
+      <a href="{{ $home }}books/">/books</a>
+      <a href="{{ site.Params.cvPath }}">/cv</a>
+      <a href="{{ $home }}games/">/games</a>
+      <a href="{{ $home }}inscriptions/">/inscriptions</a>
+      <a href="{{ $home }}videos/">/videos</a>
+      <a href="{{ $home }}wishlist/">/wishlist</a>
+    </span>
+    <span>
+      {{ range hugo.Sites }}
+      {{ $code := .Language.Lang }}
+      {{ $href := index $transByLang $code | default .Home.RelPermalink }}
+      <a href="{{ $href }}" hreflang="{{ $code }}"{{ if eq $code $lang }} aria-current="page"{{ end }}>{{ $code }}</a>
+      {{ end }}
+    </span>
+  </nav>
+</header>

@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{- $js := resources.Get "js/bittorrent-visualization.js" | resources.Minify | resources.Fingerprint -}}
+<div
+  id="bittorrent-container"
+  style="align-items:center;display:flex;height:100%;justify-content:center;left:0;position:fixed;top:0;width:100%;z-index:0;"
+>
+  <canvas id="bittorrent-canvas" aria-label="{{ .Title }}"></canvas>
+  <span style="bottom:1rem;pointer-events:none;position:fixed;right:1rem;">{{ .Params.footerText }}</span>
+</div>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{ end }}

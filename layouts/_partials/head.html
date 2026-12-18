@@ -1,0 +1,43 @@
+{{- $title := site.Title -}}
+{{- with .Title }}{{ $title = printf "%s — %s" site.Title . }}{{ end -}}
+{{- $description := site.Params.description -}}
+{{- with .Summary -}}
+  {{- $plain := . | plainify | strings.TrimSpace -}}
+  {{- if $plain }}{{ $description = $plain | truncate 160 }}{{ end -}}
+{{- end -}}
+{{- $ogImage := printf "%sfavicons/android-chrome-512x512.png" site.BaseURL -}}
+{{- range .Resources.ByType "image" -}}
+  {{- if reflect.IsImageResourceProcessable . -}}
+    {{- $ogImage = (.Process "fit 1200x1200 jpg q82").Permalink -}}
+    {{- break -}}
+  {{- end -}}
+{{- end -}}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $description }}" />
+<link rel="canonical" href="{{ .Permalink }}" />
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}" />
+{{- end }}
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}" />
+{{- end }}
+<meta property="og:type" content="website" />
+<meta property="og:title" content="{{ $title }}" />
+<meta property="og:description" content="{{ $description }}" />
+<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:image" content="{{ $ogImage }}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:site" content="{{ site.Params.twitterHandle }}" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" href="/favicons/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicons/android-chrome-192x192.png" />
+<link rel="apple-touch-icon" href="/favicons/apple-touch-icon-180x180.png" />
+<style>
+  /* keeps the nav clickable above the fixed canvas on /bittorrent-visualization */
+  header { position: relative; z-index: 1; }
+  img { max-width: 100%; height: auto; }
+  nav { display: flex; justify-content: space-between; gap: 1rem; }
+  nav span:last-child { white-space: nowrap; }
+</style>

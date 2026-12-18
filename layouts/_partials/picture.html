@@ -1,0 +1,51 @@
+{{- $raw := .image -}}
+{{- $alt := .alt | default "" -}}
+{{- $title := .title | default "" -}}
+{{- $link := .link | default false -}}
+{{- $constrain := .constrain | default false -}}
+{{- $maxDim := cond (gt $raw.Width $raw.Height) $raw.Width $raw.Height -}}
+{{- $base := $raw -}}
+{{- if gt $maxDim 2400 -}}
+  {{- $base = images.Filter (slice images.AutoOrient (images.Process "fit 2400x2400 jpg q82")) $raw -}}
+{{- else -}}
+  {{- $base = images.Filter (slice images.AutoOrient (images.Process "jpg q82")) $raw -}}
+{{- end -}}
+{{- $widths := slice -}}
+{{- range slice 640 1200 1920 -}}
+  {{- if lt . $base.Width -}}
+    {{- $widths = $widths | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $widths = $widths | append $base.Width -}}
+{{- $webpSet := slice -}}
+{{- range $widths -}}
+  {{- $w := $base.Process (printf "resize %dx webp q82" .) -}}
+  {{- $webpSet = $webpSet | append (printf "%s %dw" $w.RelPermalink $w.Width) -}}
+{{- end -}}
+{{- $tiny := $base.Process "resize 24x webp q25" -}}
+{{- $minDim := math.Min $tiny.Width $tiny.Height -}}
+{{- $sigma := math.Max 0.9 (math.Min 1.5 (mul $minDim 0.08)) -}}
+{{- $svg := printf `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" preserveAspectRatio="none"><filter id="b" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="%.1f"/><feComponentTransfer><feFuncA type="discrete" tableValues="1 1"/></feComponentTransfer></filter><image filter="url(#b)" width="100%%" height="100%%" preserveAspectRatio="none" href="data:image/webp;base64,%s"/></svg>` $tiny.Width $tiny.Height $sigma ($tiny.Content | base64Encode) -}}
+{{- $bgStyle := printf `style="background:url('data:image/svg+xml;base64,%s') center/cover no-repeat"` ($svg | base64Encode) | safeHTMLAttr -}}
+{{- $sizes := "100vw" -}}
+{{- $constrained := and $constrain (le $maxDim 2400) -}}
+{{- if $constrained -}}
+  {{- $sizes = printf "(max-width: %dpx) 100vw, %dpx" $base.Width $base.Width -}}
+{{- end -}}
+{{- if $constrain }}<span class="img-wrap"{{ if $constrained }} style="max-width:{{ $base.Width }}px"{{ end }}>{{ end -}}
+{{- if $link }}<a href="{{ $base.RelPermalink }}" target="_blank" rel="noopener">{{ end -}}
+<picture>
+  <source type="image/webp" srcset="{{ delimit $webpSet ", " }}" sizes="{{ $sizes }}" />
+  <img
+    src="{{ $base.RelPermalink }}"
+    width="{{ $base.Width }}"
+    height="{{ $base.Height }}"
+    alt="{{ $alt }}"
+    {{- with $title }} title="{{ . }}"{{ end }}
+    loading="lazy"
+    decoding="async"
+    {{ $bgStyle }}
+  />
+</picture>
+{{- if $link }}</a>{{ end -}}
+{{- if $constrain }}</span>{{ end -}}

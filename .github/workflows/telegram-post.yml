@@ -1,0 +1,63 @@
+name: Telegram To Blog
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: telegram-to-blog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync:
+    name: Sync Telegram messages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: source
+
+      - name: Run tests
+        run: python3 scripts/test_telegram_sync.py
+
+      - name: Ensure ImageMagick
+        run: |
+          if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+
+      - name: Sync Telegram messages
+        env:
+          ITFARRIER_BOT_TOKEN: ${{ secrets.ITFARRIER_BOT_TOKEN }}
+          ITFARRIER_BOT_ID: ${{ secrets.ITFARRIER_BOT_ID }}
+        run: |
+          python3 scripts/telegram_sync.py --state-out "${{ runner.temp }}/tg-state.json"
+
+      - name: Commit and push new posts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git status --porcelain content/blog)" ]; then
+            git config user.name "Dzmitry Padabed"
+            git config user.email "itfarrier@icloud.com"
+            git add content/blog
+            git commit -m "📝 blog: add post from Telegram"
+            git push origin source
+            gh workflow run build-and-deploy.yml --ref source
+          else
+            echo "No new posts."
+          fi
+
+      - name: Acknowledge Telegram updates and reply
+        env:
+          ITFARRIER_BOT_TOKEN: ${{ secrets.ITFARRIER_BOT_TOKEN }}
+          ITFARRIER_BOT_ID: ${{ secrets.ITFARRIER_BOT_ID }}
+        run: |
+          python3 scripts/telegram_sync.py --ack-from "${{ runner.temp }}/tg-state.json"

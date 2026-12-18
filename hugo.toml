@@ -1,0 +1,35 @@
+baseURL = 'https://itfarrier.github.io/'
+title = 'ITFarrier'
+defaultContentLanguage = 'en'
+defaultContentLanguageInSubdir = true
+disableDefaultSiteRedirect = true
+disableKinds = ['taxonomy', 'term']
+
+[params]
+  description = 'Blog by Dzmitry Padabed'
+  twitterHandle = '@podabed'
+  cvPath = '/documents/padabed-senior-mobile-frontend-developer-cv.pdf'
+
+[languages.en]
+  weight = 1
+
+[languages.ru]
+  weight = 2
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      wrapStandAloneImageWithinParagraph = false
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[imaging]
+  resampleFilter = 'Lanczos'
+  [imaging.jpeg]
+    quality = 82
+  [imaging.webp]
+    quality = 82
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false

@@ -1,0 +1,20 @@
+{{ define "main" }}
+  {{- $pages := .CurrentSection.Pages.ByDate.Reverse -}}
+  {{- $prev := $pages.Prev . -}}
+  {{- $next := $pages.Next . -}}
+  <article>
+    <h1>{{ .Title }}</h1>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ time.Format ":date_long" .Date }}</time>
+    {{ .Content }}
+    {{- if or $prev $next }}
+    <ul>
+      {{- with $prev }}
+      <li><a rel="prev" href="{{ .RelPermalink }}">← {{ .Title }}</a></li>
+      {{- end }}
+      {{- with $next }}
+      <li><a rel="next" href="{{ .RelPermalink }}">{{ .Title }} →</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </article>
+{{ end }}
