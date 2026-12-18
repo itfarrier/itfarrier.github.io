@@ -159,7 +159,6 @@
   const connections = [];
   const peers = [];
   const torrent = new Torrent(30);
-  let isRotatePeers = -1;
   let nextHueSlot = 0;
   let showingTooltipForPeer = null;
   let tooltipBoxRect = null;
@@ -274,7 +273,7 @@
     reConfigure(i) {
       const k = peers.length === 0 ? 1 : peers.length;
       this.index = i;
-      const angle = (360 / k) * i + isRotatePeers;
+      const angle = (360 / k) * i;
       const cx = width / 2;
       const cy = height / 2;
       this.sxpos = this.cxpos;
@@ -448,10 +447,6 @@
 
   function frame() {
     ctx.clearRect(0, 0, width, height);
-
-    if (isRotatePeers >= 0) {
-      isRotatePeers = isRotatePeers < 360 ? isRotatePeers + 0.2 : isRotatePeers - 360;
-    }
 
     for (let i = connections.length - 1; i >= 0; i--) {
       const conn = connections[i];

@@ -8,14 +8,6 @@
   <script>
     (function () {
       var supported = ['en', 'ru'];
-      var saved = '';
-      try {
-        saved = (localStorage.getItem('language') || '').replace(/"/g, '').toLowerCase();
-      } catch (e) {}
-      if (supported.indexOf(saved) !== -1) {
-        location.replace('/' + saved + '/');
-        return;
-      }
       var langs = navigator.languages || [navigator.language || 'en'];
       for (var i = 0; i < langs.length; i++) {
         var code = String(langs[i]).slice(0, 2).toLowerCase();
