@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
-  repository_dispatch:
-    types: [telegram-post]
 
 concurrency:
   group: telegram-to-blog
@@ -13,6 +11,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -23,6 +22,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: source
+
+      - name: Run tests
+        run: python3 scripts/test_telegram_sync.py
 
       - name: Ensure ImageMagick
         run: |
@@ -39,6 +41,8 @@ jobs:
           python3 scripts/telegram_sync.py --state-out "${{ runner.temp }}/tg-state.json"
 
       - name: Commit and push new posts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -n "$(git status --porcelain content/blog)" ]; then
             git config user.name "Dzmitry Padabed"
@@ -46,6 +50,7 @@ jobs:
             git add content/blog
             git commit -m "📝 blog: add post from Telegram"
             git push origin source
+            gh workflow run build-and-deploy.yml --ref source
           else
             echo "No new posts."
           fi
