@@ -4,16 +4,16 @@ title: Wishlist
 type: page
 ---
 
-- BMW Z4 E89 with a manual transmission ≥ 35i;
+- ~~BMW Z4 E89 with a manual transmission ≥ 35i~~;
 - Khutor with a land;
 - iPhone black with ≥ 1TB;
 - ~~Apple Developer Account~~;
 - ~~Apron~~;
-- ~~Beautiful body~~;
-- ~~Better stereo~~;
-- ~~Bite correction~~;
-- ~~Compound bow~~;
-- ~~Compound crossbow~~;
+- Beautiful body;
+- Better stereo;
+- Bite correction;
+- Compound bow;
+- Compound crossbow;
 - ~~Curved clincher~~;
 - ~~Dash cam 4K 120fps~~;
 - ~~Headlight~~;
@@ -25,10 +25,10 @@ type: page
 - ~~NAS ≥ 4 disks~~;
 - ~~Nippers~~;
 - ~~Orthopedic mattress~~;
-- ~~PC for games~~;
+- PC for games;
 - ~~Resume investment~~;
 - ~~Tattoos~~;
-- ~~Vision correction~~;
+- Vision correction;
 - ~~Weekend car (Mini Cooper JCW, Mazda MX-5, Porsche Cayman, BMW Z4)~~;
 - ~~Apple Watch 7 45mm~~;
 - ~~Backpack~~;
@@ -43,4 +43,6 @@ type: page
 - ~~Sleeping bag~~;
 - ~~Tent~~;
 - ~~iPhone 12 mini~~;
-- ~~Heavy blanket~~.
+- ~~Heavy blanket~~;
+- Off-road vehicle;
+- Guns.
