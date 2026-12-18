@@ -270,7 +270,7 @@ def create_post_from_messages(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync Telegram bot updates to Hugo blog posts.")
     parser.add_argument("--blog-dir", default="content/blog", help="Hugo blog directory")
-    parser.add_argument("--site-url", default="https://itfarrier.com", help="Public site URL")
+    parser.add_argument("--site-url", default="https://itfarrier.github.io", help="Public site URL")
     parser.add_argument("--state-out", help="Write JSON summary (next_offset, posts) for two-phase ack")
     parser.add_argument("--ack-from", help="Acknowledge offset & send Telegram confirmations from state JSON")
     args = parser.parse_args()

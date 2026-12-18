@@ -1,4 +1,4 @@
-baseURL = 'https://itfarrier.com/'
+baseURL = 'https://itfarrier.github.io/'
 title = 'ITFarrier'
 defaultContentLanguage = 'en'
 defaultContentLanguageInSubdir = true
