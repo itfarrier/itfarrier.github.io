@@ -43,6 +43,7 @@ jobs:
       - name: Build
         run: |
           hugo --gc --minify --cleanDestinationDir --cacheDir "${{ runner.temp }}/.cache/hugo"
+          cp public/en/404.html public/404.html # GitHub Pages only serves a root 404.html
 
       - name: Save Hugo image cache
         uses: actions/cache/save@v6
