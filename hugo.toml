@@ -7,7 +7,6 @@ disableKinds = ['taxonomy', 'term']
 
 [params]
   description = 'Blog by Dzmitry Padabed'
-  keywords = 'IT Farrier, IT, farrier, itfarrier'
   twitterHandle = '@podabed'
   cvPath = '/documents/padabed-senior-mobile-frontend-developer-cv.pdf'
 

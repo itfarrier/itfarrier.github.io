@@ -1,68 +1,43 @@
 {{- $title := site.Title -}}
-{{- with .Title }}{{ $title = printf "%s — %s" site.Title . }}{{ end -}}
+{{- with .Title }}{{ $title = printf "%s — %s" site.Title . }}{{ end -}}
 {{- $description := site.Params.description -}}
 {{- with .Summary -}}
   {{- $plain := . | plainify | strings.TrimSpace -}}
   {{- if $plain }}{{ $description = $plain | truncate 160 }}{{ end -}}
 {{- end -}}
+{{- $ogImage := printf "%sfavicons/android-chrome-512x512.png" site.BaseURL -}}
+{{- range .Resources.ByType "image" -}}
+  {{- if reflect.IsImageResourceProcessable . -}}
+    {{- $ogImage = (.Process "fit 1200x1200 jpg q82").Permalink -}}
+    {{- break -}}
+  {{- end -}}
+{{- end -}}
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}" />
-<meta name="keywords" content="{{ site.Params.keywords }}" />
 <link rel="canonical" href="{{ .Permalink }}" />
 {{- range .AllTranslations }}
 <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}" />
 {{- end }}
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}" />
+{{- end }}
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="{{ site.Title }}" />
 <meta property="og:title" content="{{ $title }}" />
 <meta property="og:description" content="{{ $description }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
-<meta property="og:locale" content="{{ .Language.Lang }}" />
-<meta property="og:image" content="/favicons/android-chrome-512x512.png" />
-<meta property="og:image:width" content="512" />
-<meta property="og:image:height" content="512" />
+<meta property="og:image" content="{{ $ogImage }}" />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:site" content="{{ site.Params.twitterHandle }}" />
-<meta name="twitter:creator" content="{{ site.Params.twitterHandle }}" />
-<meta name="twitter:title" content="{{ $title }}" />
-<meta name="twitter:description" content="{{ $description }}" />
-<meta name="twitter:url" content="{{ .Permalink }}" />
-<meta name="twitter:image" content="/favicons/android-chrome-512x512.png" />
-<meta name="application-name" content="{{ site.Title }}" />
-<meta name="apple-mobile-web-app-title" content="{{ site.Title }}" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#ffffff" />
-<meta name="msapplication-TileColor" content="#ffffff" />
-<meta name="msapplication-TileImage" content="/favicons/mstile-144x144.png" />
-<meta name="msapplication-config" content="/favicons/browserconfig.xml" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="shortcut icon" href="/favicons/favicon.ico" />
-<link rel="mask-icon" href="/favicons/safari-pinned-tab.svg" color="#000000" />
-{{- range slice 16 32 }}
-<link rel="icon" type="image/png" sizes="{{ . }}x{{ . }}" href="/favicons/favicon-{{ . }}x{{ . }}.png" />
-{{- end }}
-{{- range slice 36 48 72 96 144 192 256 384 512 }}
-<link rel="icon" type="image/png" sizes="{{ . }}x{{ . }}" href="/favicons/android-chrome-{{ . }}x{{ . }}.png" />
-{{- end }}
-{{- range slice 57 60 72 76 114 120 144 152 180 }}
-<link rel="apple-touch-icon" sizes="{{ . }}x{{ . }}" href="/favicons/apple-touch-icon-{{ . }}x{{ . }}.png" />
-{{- end }}
-{{- $cssFiles := slice
-  "css/sanitize/sanitize.css"
-  "css/sanitize/assets.css"
-  "css/sanitize/forms.css"
-  "css/sanitize/reduce-motion.css"
-  "css/sanitize/system-ui.css"
-  "css/sanitize/typography.css"
-  "css/sanitize/ui-monospace.css"
-  "css/site.css"
--}}
-{{- $cssRes := slice -}}
-{{- range $cssFiles -}}
-  {{- $cssRes = $cssRes | append (resources.Get .) -}}
-{{- end -}}
-{{- $bundle := $cssRes | resources.Concat "css/bundle.css" | resources.Minify | resources.Fingerprint -}}
-<link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" />
+<link rel="icon" href="/favicons/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicons/android-chrome-192x192.png" />
+<link rel="apple-touch-icon" href="/favicons/apple-touch-icon-180x180.png" />
+<style>
+  /* keeps the nav clickable above the fixed canvas on /bittorrent-visualization */
+  header { position: relative; z-index: 1; }
+  img { max-width: 100%; height: auto; }
+  nav { display: flex; justify-content: space-between; gap: 1rem; }
+  nav span:last-child { white-space: nowrap; }
+</style>
