@@ -12,7 +12,7 @@ post_title="${post_title:-no-title}"
 today_date="$(date -u +%Y-%m-%d)"
 today_time="$(date -u +%H:%M:%S)"
 
-title_with_dashes="$(echo "$post_title" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
+title_with_dashes="$(cd "$SCRIPT_DIR" && python3 -c 'import sys, telegram_sync; print(telegram_sync.slugify(sys.argv[1]))' "$post_title")"
 
 new_post_folder="${BLOG_DIR}/${today_date}-${title_with_dashes}"
 
