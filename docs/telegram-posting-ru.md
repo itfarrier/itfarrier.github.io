@@ -117,7 +117,7 @@
 
    ```
    Published: Мой первый пост с телефона
-   https://itfarrier.com/en/blog/2026-12-12-moy-pervyy-post-s-telefona/
+   https://itfarrier.github.io/en/blog/2026-12-12-moy-pervyy-post-s-telefona/
    ```
 
 ### Вариант Б: две версии — английская и русская
@@ -143,9 +143,9 @@ Went by car, 500 km, everything went fine.
 2. В поле подписи (caption) напишите текст как в варианте А или Б:
 
    ```
-   Поездка в Сакартвело
-   ===
    Trip to Sakartvelo
+   ===
+   Поездка в Сакартвело
    ```
 
 3. Отправьте. Все фото из одного сообщения попадут в один пост.
@@ -185,6 +185,7 @@ Went by car, 500 km, everything went fine.
 | Симптом | Причина и решение |
 |---|---|
 | Бот молчит больше 20 минут | Проверьте секреты (Часть 3): имена должны быть точь-в-точь `ITFARRIER_BOT_TOKEN` и `ITFARRIER_BOT_ID`. Затем запустите workflow вручную (Часть 5). |
+| Workflow больше не запускается по расписанию | GitHub отключает расписание в публичных репозиториях после 60 дней без коммитов. Включите: **Actions → Telegram To Blog → Enable workflow**, затем запустите вручную (Часть 5). |
 | В Actions ошибка `Unauthorized` (401) | Неверный токен. Создайте токен заново: BotFather → `/mybots` → ваш бот → API Token → Revoke, обновите секрет `ITFARRIER_BOT_TOKEN`. |
 | В Actions ошибка `Forbidden` (403) | Боту нельзя писать вам. Откройте чат с ботом и нажмите **Start** — боту разрешено отвечать только в чаты, где вы ему это разрешили. |
 | Сообщение не превратилось в пост, но секреты верные | Ваш ID не совпадает с секретом `ITFARRIER_BOT_ID`. Проверьте ID через [@userinfobot](https://t.me/userinfobot) и обновите секрет. |
