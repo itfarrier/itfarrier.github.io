@@ -1,7 +1,7 @@
 # ITFarrier
 
-Static multilingual (`be` / `en` / `ru`) site built with [Hugo](https://gohugo.io/). English is the default
-language; the language menu is ordered alphabetically. Belarusian texts follow the modern orthography
+Static multilingual (`be` / `en` / `ru`) site built with [Hugo](https://gohugo.io/). English is the default language;
+the language menu is ordered alphabetically. Belarusian texts follow the modern orthography
 ([vitba.org](https://www.vitba.org/fofmb/introduction.html)).
 
 ## Local development
@@ -58,4 +58,6 @@ Quick reference — message formats (`===` on its own line separates languages i
   Беларускі тэкст
   ```
 
-`.github/workflows/telegram-post.yml` checks for new messages every 15 minutes (or immediately via **Actions → Telegram To Blog → Run workflow**), downscales oversized phone photos to max 2400px JPEG, commits to `source`, triggers deploy to `master`, and replies in Telegram with the live link.
+`.github/workflows/telegram-post.yml` checks for new messages every 15 minutes (or immediately via **Actions → Telegram
+To Blog → Run workflow**), downscales oversized phone photos to max 2400px JPEG, commits to `source`, triggers deploy to
+`master`, and replies in Telegram with the live link.
