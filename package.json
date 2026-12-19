@@ -1,0 +1,46 @@
+{
+  "author": {
+    "email": "itfarrier@icloud.com",
+    "name": "Dzmitry Padabed",
+    "url": "https://itfarrier.github.io"
+  },
+  "description": "ITFarrier",
+  "keywords": [
+    "IT",
+    "IT Farrier",
+    "farrier",
+    "itfarrier"
+  ],
+  "name": "itfarrier",
+  "private": true,
+  "scripts": {
+    "add-new-post": "./scripts/add-new-post.sh",
+    "clean": "find . -name '*.log' -type f -delete && rm -rf node_modules public",
+    "clean-lockfile": "rm -rf package-lock.json yarn.lock",
+    "dev": "hugo server -DF",
+    "eslint": "eslint . --debug",
+    "eslint-auto-fix-the-whole-project": "eslint . --debug --fix",
+    "prepare": "husky",
+    "prettier-the-whole-project": "prettier --log-level debug --write \"**/*.{js,jsx,ts,tsx,mjs,cjs,json,json5,css,scss,less,html,md,mdx,yml,yaml,graphql,gql,vue,sh}\"",
+    "prod": "hugo --gc --minify --cleanDestinationDir && cp public/en/404.html public/404.html && python3 -m http.server 8080 --bind 127.0.0.1 --directory public",
+    "reset": "npm run clean && npm run setup",
+    "reset-full": "npm run clean && npm run clean-lockfile && npm run setup",
+    "setup": "npm i --verbose",
+    "upgrade-all-deps": "npx npm-check-updates --concurrency 999999999 --deep -l silly --timeout 999999999 -u && npm run setup",
+    "upgrade-dev-deps": "npx npm-check-updates --concurrency 999999999 --deep --dep dev -l silly --timeout 999999999 -u && npm run setup"
+  },
+  "version": "3.0.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "jsonc-eslint-parser": "^3.3.2",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-sh": "^0.20.2"
+  }
+}

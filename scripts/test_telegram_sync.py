@@ -23,10 +23,11 @@ class TelegramSyncTests(unittest.TestCase):
     def test_yaml_quote_escapes_quotes_and_newlines(self) -> None:
         self.assertEqual(yaml_quote("It's\na test"), "'It''s a test'")
 
-    def test_parse_single_and_bilingual(self) -> None:
+    def test_parse_single_bilingual_and_trilingual(self) -> None:
         single = parse_post_text("My Title\n\nBody paragraph", "fallback")
         self.assertEqual(single["en"], ("My Title", "Body paragraph"))
         self.assertEqual(single["ru"], ("My Title", "Body paragraph"))
+        self.assertEqual(single["be"], ("My Title", "Body paragraph"))
 
         bilingual = parse_post_text(
             "English Title\nEnglish body\n===\nРусский заголовок\nРусский текст",
@@ -34,6 +35,15 @@ class TelegramSyncTests(unittest.TestCase):
         )
         self.assertEqual(bilingual["en"], ("English Title", "English body"))
         self.assertEqual(bilingual["ru"], ("Русский заголовок", "Русский текст"))
+        self.assertNotIn("be", bilingual)
+
+        trilingual = parse_post_text(
+            "English Title\n===\nРусский заголовок\n===\nБеларускі загаловак\nБеларускі тэкст",
+            "fallback",
+        )
+        self.assertEqual(trilingual["en"], ("English Title", ""))
+        self.assertEqual(trilingual["ru"], ("Русский заголовок", ""))
+        self.assertEqual(trilingual["be"], ("Беларускі загаловак", "Беларускі тэкст"))
 
     def test_group_updates_auth_albums_and_settle_window(self) -> None:
         updates = [
@@ -50,7 +60,7 @@ class TelegramSyncTests(unittest.TestCase):
         self.assertEqual(len(posts[0]), 2)
         self.assertEqual(next_offset, 13)
 
-    def test_create_post_writes_both_languages_and_avoids_collisions(self) -> None:
+    def test_create_post_bilingual_writes_en_ru_only_and_avoids_collisions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             blog_dir = Path(tmp)
             msgs = [
@@ -75,6 +85,20 @@ class TelegramSyncTests(unittest.TestCase):
             self.assertIn("![](img_02.jpg)", en_md)
             self.assertIn("title: 'Поездка'", ru_md)
             self.assertIn("Отличный день", ru_md)
+            self.assertFalse((blog_dir / first["slug"] / "index.be.md").exists())
+
+    def test_create_post_single_language_writes_all_languages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            blog_dir = Path(tmp)
+            msgs = [{"date": 1709917732, "chat": {"id": 42}, "text": "Мой пост\nТэкст"}]
+
+            created = create_post_from_messages(msgs, blog_dir, lambda _fid: Path("unused"))
+
+            self.assertEqual(created["slug"], "2024-03-08-moy-post")
+            for lang in ("be", "en", "ru"):
+                md = (blog_dir / created["slug"] / f"index.{lang}.md").read_text(encoding="utf-8")
+                self.assertIn("title: 'Мой пост'", md)
+                self.assertIn("Тэкст", md)
 
 
 if __name__ == "__main__":

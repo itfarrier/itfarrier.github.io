@@ -1,0 +1,4 @@
+---
+title: 'Напісы'
+layout: inscriptions
+---
