@@ -36,7 +36,9 @@ enableRobotsTXT = true
   [imaging.jpeg]
     quality = 82
   [imaging.webp]
-    quality = 82
+    quality = 75
+  [imaging.avif]
+    quality = 50
 
 [[cascade]]
   [cascade.build]

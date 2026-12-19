@@ -1,9 +1,9 @@
 {{ define "main" }}
 <article>
   <h1>{{ .Title }}</h1>
-  {{- range .Resources.ByType "image" }}
-    {{- $name := path.BaseName .Name -}}
-    {{- partial "picture.html" (dict "image" . "alt" $name) -}}
+  {{- range $index, $image := .Resources.ByType "image" }}
+    {{- $name := path.BaseName $image.Name -}}
+    {{- partial "picture.html" (dict "image" $image "alt" $name "eager" (eq $index 0)) -}}
   {{- end }}
 </article>
 {{ end }}

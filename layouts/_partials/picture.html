@@ -3,6 +3,7 @@
 {{- $title := .title | default "" -}}
 {{- $link := .link | default false -}}
 {{- $constrain := .constrain | default false -}}
+{{- $eager := .eager | default false -}}
 {{- $maxDim := cond (gt $raw.Width $raw.Height) $raw.Width $raw.Height -}}
 {{- $base := $raw -}}
 {{- if gt $maxDim 2400 -}}
@@ -11,16 +12,19 @@
   {{- $base = images.Filter (slice images.AutoOrient (images.Process "jpg q82")) $raw -}}
 {{- end -}}
 {{- $widths := slice -}}
-{{- range slice 640 1200 1920 -}}
+{{- range slice 640 828 1200 -}}
   {{- if lt . $base.Width -}}
     {{- $widths = $widths | append . -}}
   {{- end -}}
 {{- end -}}
 {{- $widths = $widths | append $base.Width -}}
 {{- $webpSet := slice -}}
+{{- $avifSet := slice -}}
 {{- range $widths -}}
-  {{- $w := $base.Process (printf "resize %dx webp q82" .) -}}
+  {{- $w := $base.Process (printf "resize %dx webp q75" .) -}}
   {{- $webpSet = $webpSet | append (printf "%s %dw" $w.RelPermalink $w.Width) -}}
+  {{- $a := $base.Process (printf "resize %dx avif q50" .) -}}
+  {{- $avifSet = $avifSet | append (printf "%s %dw" $a.RelPermalink $a.Width) -}}
 {{- end -}}
 {{- $tiny := $base.Process "resize 24x webp q25" -}}
 {{- $minDim := math.Min $tiny.Width $tiny.Height -}}
@@ -35,6 +39,7 @@
 {{- if $constrain }}<span class="img-wrap"{{ if $constrained }} style="max-width:{{ $base.Width }}px"{{ end }}>{{ end -}}
 {{- if $link }}<a href="{{ $base.RelPermalink }}" target="_blank" rel="noopener">{{ end -}}
 <picture>
+  <source type="image/avif" srcset="{{ delimit $avifSet ", " }}" sizes="{{ $sizes }}" />
   <source type="image/webp" srcset="{{ delimit $webpSet ", " }}" sizes="{{ $sizes }}" />
   <img
     src="{{ $base.RelPermalink }}"
@@ -42,7 +47,7 @@
     height="{{ $base.Height }}"
     alt="{{ $alt }}"
     {{- with $title }} title="{{ . }}"{{ end }}
-    loading="lazy"
+    {{ if $eager }}loading="eager" fetchpriority="high"{{ else }}loading="lazy" fetchpriority="low"{{ end }}
     decoding="async"
     {{ $bgStyle }}
   />
