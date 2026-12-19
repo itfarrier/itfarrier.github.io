@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://itfarrier.github.io/sitemap.xml
