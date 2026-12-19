@@ -1,0 +1,4 @@
+package-lock.json
+
+# Hugo layouts are Go templates, not HTML that Prettier can parse
+layouts/
