@@ -1,35 +1,79 @@
 {{- $title := site.Title -}}
 {{- with .Title }}{{ $title = printf "%s — %s" site.Title . }}{{ end -}}
 {{- $description := site.Params.description -}}
-{{- with .Summary -}}
-  {{- $plain := . | plainify | strings.TrimSpace -}}
-  {{- if $plain }}{{ $description = $plain | truncate 160 }}{{ end -}}
+{{- if .Description -}}
+  {{- $description = .Description -}}
+{{- else -}}
+  {{- with .Summary -}}
+    {{- $plain := . | plainify | strings.TrimSpace -}}
+    {{- if $plain }}{{ $description = $plain | truncate 160 }}{{ end -}}
+  {{- end -}}
 {{- end -}}
+{{- $isPost := eq .Type "post" -}}
 {{- $ogImage := printf "%sfavicons/android-chrome-512x512.png" site.BaseURL -}}
+{{- $ogWidth := 512 -}}
+{{- $ogHeight := 512 -}}
+{{- $ogIsPhoto := false -}}
 {{- range .Resources.ByType "image" -}}
   {{- if reflect.IsImageResourceProcessable . -}}
-    {{- $ogImage = (.Process "fit 1200x1200 jpg q82").Permalink -}}
+    {{- $processed := .Process "resize 1200x630 jpg q82" -}}
+    {{- $ogImage = $processed.Permalink -}}
+    {{- $ogWidth = $processed.Width -}}
+    {{- $ogHeight = $processed.Height -}}
+    {{- $ogIsPhoto = true -}}
     {{- break -}}
   {{- end -}}
 {{- end -}}
+{{- $locales := dict "en" "en_US" "be" "be_BY" "ru" "ru_RU" -}}
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}" />
+<meta name="robots" content="max-image-preview:large" />
 <link rel="canonical" href="{{ .Permalink }}" />
 {{- range .AllTranslations }}
 <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}" />
 {{- end }}
+<link rel="alternate" hreflang="x-default" href="{{ site.BaseURL }}" />
 {{- with .OutputFormats.Get "rss" }}
 <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}" />
 {{- end }}
-<meta property="og:type" content="website" />
+<meta property="og:type" content="{{ if $isPost }}article{{ else }}website{{ end }}" />
+<meta property="og:site_name" content="{{ site.Title }}" />
+<meta property="og:locale" content="{{ index $locales .Language.Lang }}" />
+{{- range .AllTranslations }}{{ if ne .Language.Lang $.Language.Lang }}
+<meta property="og:locale:alternate" content="{{ index $locales .Language.Lang }}" />
+{{ end }}{{ end -}}
 <meta property="og:title" content="{{ $title }}" />
 <meta property="og:description" content="{{ $description }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
 <meta property="og:image" content="{{ $ogImage }}" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image:width" content="{{ $ogWidth }}" />
+<meta property="og:image:height" content="{{ $ogHeight }}" />
+<meta property="og:image:alt" content="{{ $title }}" />
+{{- if $isPost }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
+{{- end }}
+<meta name="twitter:card" content="{{ if $ogIsPhoto }}summary_large_image{{ else }}summary{{ end }}" />
+{{- if $ogIsPhoto }}
+<meta name="twitter:image" content="{{ $ogImage }}" />
+{{- end }}
 <meta name="twitter:site" content="{{ site.Params.twitterHandle }}" />
+{{- if $isPost }}
+<script type="application/ld+json">
+{{ dict
+  "@context" "https://schema.org"
+  "@type" "BlogPosting"
+  "headline" .Title
+  "description" $description
+  "image" $ogImage
+  "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+  "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+  "author" (dict "@type" "Person" "name" site.Params.author "url" site.BaseURL)
+  "mainEntityOfPage" .Permalink
+  | jsonify (dict "indent" "  ") | safeJS }}
+</script>
+{{- end }}
 <meta name="theme-color" content="#ffffff" />
 <link rel="icon" href="/favicons/favicon.ico" sizes="16x16 32x32 48x48" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicons/android-chrome-192x192.png" />

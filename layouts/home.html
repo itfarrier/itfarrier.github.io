@@ -1,1 +1,12 @@
-{{ define "main" }}{{ end }}
+{{ define "main" }}
+<article>
+  <h1>{{ site.Title }}</h1>
+  {{ .Content }}
+</article>
+{{- range first 5 (site.GetPage "/blog").Pages.ByDate.Reverse }}
+<article>
+  <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ time.Format ":date_long" .Date }}</time>
+</article>
+{{- end }}
+{{ end }}

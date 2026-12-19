@@ -4,9 +4,11 @@ defaultContentLanguage = 'en'
 defaultContentLanguageInSubdir = true
 disableDefaultSiteRedirect = true
 disableKinds = ['taxonomy', 'term']
+enableRobotsTXT = true
 
 [params]
   description = 'Blog by Dzmitry Padabed'
+  author = 'Dzmitry Padabed'
   twitterHandle = '@podabed'
   cvPath = '/documents/padabed-senior-software-engineer-cv.pdf'
 
