@@ -6,8 +6,18 @@ the language menu is ordered alphabetically. Belarusian texts follow the modern 
 
 ## Local development
 
+You need Hugo on your `PATH`; the production preview also needs Python 3.
+
+Development server with live reload at <http://localhost:1313/> (drafts and future-dated posts included):
+
 ```bash
-hugo server -D
+npm run dev
+```
+
+Production preview at <http://127.0.0.1:8080/> (built like in the deploy workflow, then served):
+
+```bash
+npm run prod
 ```
 
 Create a new post locally (stubs for all three languages):
