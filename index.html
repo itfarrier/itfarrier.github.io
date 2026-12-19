@@ -1,26 +1,26 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>ITFarrier</title>
-  <link rel="canonical" href="https://itfarrier.github.io/en/" />
-  <meta http-equiv="refresh" content="0; url=/en/" />
-  <script>
-    (function () {
-      var supported = ['en', 'ru'];
-      var langs = navigator.languages || [navigator.language || 'en'];
-      for (var i = 0; i < langs.length; i++) {
-        var code = String(langs[i]).slice(0, 2).toLowerCase();
-        if (supported.indexOf(code) !== -1) {
-          location.replace('/' + code + '/');
-          return;
+  <head>
+    <meta charset="utf-8" />
+    <title>ITFarrier</title>
+    <link rel="canonical" href="https://itfarrier.github.io/en/" />
+    <meta http-equiv="refresh" content="0; url=/en/" />
+    <script>
+      (function () {
+        var supported = ['be', 'en', 'ru'];
+        var langs = navigator.languages || [navigator.language || 'en'];
+        for (var i = 0; i < langs.length; i++) {
+          var code = String(langs[i]).slice(0, 2).toLowerCase();
+          if (supported.indexOf(code) !== -1) {
+            location.replace('/' + code + '/');
+            return;
+          }
         }
-      }
-      location.replace('/en/');
-    })();
-  </script>
-</head>
-<body>
-  <p><a href="/en/">en</a> / <a href="/ru/">ru</a></p>
-</body>
+        location.replace('/en/');
+      })();
+    </script>
+  </head>
+  <body>
+    <p><a href="/be/">be</a> / <a href="/en/">en</a> / <a href="/ru/">ru</a></p>
+  </body>
 </html>
