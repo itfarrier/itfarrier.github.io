@@ -1,7 +1,30 @@
+# OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editors / backups
+*~
+*.swp
+*.swo
+*.orig
+
+# Hugo
 .hugo_build.lock
+/public/
+/resources/_gen/
+
+# Node
 node_modules/
-public/
-resources/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
 __pycache__/
 *.pyc
