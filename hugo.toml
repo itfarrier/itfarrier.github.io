@@ -8,7 +8,7 @@ disableKinds = ['taxonomy', 'term']
 [params]
   description = 'Blog by Dzmitry Padabed'
   twitterHandle = '@podabed'
-  cvPath = '/documents/padabed-senior-mobile-frontend-developer-cv.pdf'
+  cvPath = '/documents/padabed-senior-software-engineer-cv.pdf'
 
 # weight sorts the language switcher (hugo.Sites) alphabetically: be, en, ru
 [languages.be]
