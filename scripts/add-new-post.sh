@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BLOG_DIR="${SCRIPT_DIR}/../content/blog"
-LANGUAGES=(en ru)
+LANGUAGES=(en ru be)
 
 read -r -p "Please, enter the post title: [no-title] " post_title
 post_title="${post_title:-no-title}"
@@ -32,5 +32,6 @@ for lang in "${LANGUAGES[@]}"; do
 done
 
 echo "Created: ${new_post_folder}/"
-echo "  index.en.md"
-echo "  index.ru.md"
+for lang in "${LANGUAGES[@]}"; do
+  echo "  index.${lang}.md"
+done

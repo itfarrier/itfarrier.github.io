@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 TELEGRAM_API = "https://api.telegram.org"
+LANGUAGES = ("en", "ru", "be")
 MAX_PHOTO_DIM = 2400
 JPEG_QUALITY = 88
 ALBUM_SETTLE_SECONDS = 10
@@ -45,12 +46,16 @@ def yaml_quote(value: str) -> str:
 
 
 def parse_post_text(raw_text: str, default_title: str) -> dict[str, tuple[str, str]]:
-    """Parse raw Telegram text into {'en': (title, body), 'ru': (title, body)}."""
+    """Parse raw Telegram text into {lang: (title, body)}.
+
+    `===` lines split the text into sections that map onto LANGUAGES in order. A single
+    section is published in every language; languages without a section are omitted.
+    """
     text = raw_text.strip()
     if not text:
-        return {"en": (default_title, ""), "ru": (default_title, "")}
+        return {lang: (default_title, "") for lang in LANGUAGES}
 
-    parts = re.split(r"(?m)^\s*===\s*$", text, maxsplit=1)
+    parts = re.split(r"(?m)^\s*===\s*$", text, maxsplit=len(LANGUAGES) - 1)
 
     def split_title_body(chunk: str) -> tuple[str, str]:
         lines = chunk.strip().splitlines()
@@ -60,13 +65,10 @@ def parse_post_text(raw_text: str, default_title: str) -> dict[str, tuple[str, s
         body = "\n".join(lines[1:]).strip()
         return title, body
 
-    if len(parts) == 2:
-        en = split_title_body(parts[0])
-        ru = split_title_body(parts[1])
-        return {"en": en, "ru": ru}
-
-    single = split_title_body(parts[0])
-    return {"en": single, "ru": single}
+    localized = {lang: split_title_body(part) for lang, part in zip(LANGUAGES, parts)}
+    if len(parts) == 1:
+        return {lang: localized["en"] for lang in LANGUAGES}
+    return localized
 
 
 def is_authorized(msg: dict[str, Any], allowed_user_id: str) -> bool:
@@ -254,7 +256,9 @@ def create_post_from_messages(
         saved = download_fn(file_id, post_dir / f"img_{img_idx:02d}{ext}")
         image_names.append(saved.name)
 
-    for lang in ("en", "ru"):
+    for lang in LANGUAGES:
+        if lang not in localized:
+            continue
         title, body = localized[lang]
         md = render_markdown(timestamp, title, body, image_names)
         (post_dir / f"index.{lang}.md").write_text(md, encoding="utf-8")
